@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hardening Pwnagotchi MemoryFS Write-Back | kwaadrat</title>
+  <meta name="description" content="Preventing backup wipe on write-back and hardening mount/sync threads in pwnagotchi/fs/__init__.py.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Preventing Backup Wipes on Pwnagotchi <code>MemoryFS</code> Write-Back</h1>
+      <div>
+        <span class="tag">pwnagotchi</span>
+        <span class="tag">python</span>
+        <span class="tag">wifi</span>
+      </div>
+    </header>
+
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/pwnagotchi">kwaadrat/pwnagotchi</a> &middot;
+      Branch: <code>fix/fs-memory-sync-and-delete-after</code> &middot; Commit: <code>52655ba</code>
+    </p>
+
+    <h2>The Risk</h2>
+    <p>
+      Pwnagotchi mounts volatile RAM/zram overlays over SD card paths to reduce flash wear, then
+      periodically syncs back to disk. If a mount was already active or a mount step hit an error,
+      re-initializing zram or syncing an unready overlay risked corrupting or wiping backed-up files.
+    </p>
+
+    <h2>Hardening <code>pwnagotchi/fs/__init__.py</code></h2>
+    <ul>
+      <li>Guarded mount setup inside exception handling and passed <code>setup_zram=not is_mounted</code> so already-mounted overlays are not re-initialized.</li>
+      <li>Promoted mount/sync failures from <code>debug</code> to <code>warning</code> logs and ensured clean unmount on initial sync errors before starting sync daemon threads.</li>
+    </ul>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/pwnagotchi">kwaadrat/pwnagotchi</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flipper Zero Sub-GHz Local Transmitter Refactor | kwaadrat</title>
+  <meta name="description" content="Using a local transmitter instance in Flipper Zero Unleashed Add Manually Sub-GHz key generators.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Using a Local Transmitter in Flipper Zero Sub-GHz Key Generators</h1>
+      <div>
+        <span class="tag">flipper-zero</span>
+        <span class="tag">c</span>
+        <span class="tag">subghz</span>
+        <span class="tag">rf</span>
+      </div>
+    </header>
+
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/unleashed-firmware">kwaadrat/unleashed-firmware</a> &middot;
+      Branch: <code>fix/subghz-create-key-local-transmitter</code> &middot; Commit: <code>608fb98</code>
+    </p>
+
+    <h2>What Changed</h2>
+    <p>
+      In <code>subghz_txrx_create_protocol_key.c</code> (the <em>Add Manually</em> Sub-GHz key
+      generator flow in Unleashed firmware), protocol key generation was refactored to instantiate
+      and manage a local transmitter instead of relying on shared global transmitter state.
+    </p>
+    <p>
+      Scoping the transmitter lifecycle to the key-creation path keeps protocol generation self-contained
+      and avoids subtle state leakage across Sub-GHz screens.
+    </p>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/unleashed-firmware">kwaadrat/unleashed-firmware</a>
+    </footer>
+  </main>
+</body>
+</html>

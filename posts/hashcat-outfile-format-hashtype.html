@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding hashtype (Format 7) to Hashcat's --outfile-format | kwaadrat</title>
+  <meta name="description" content="Extending Hashcat's --outfile-format with OUTFILE_FMT_HASHTYPE (format 7) in types.h, outfile.c, and usage.c.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Adding <code>hashtype</code> (Format 7) to Hashcat's <code>--outfile-format</code></h1>
+      <div>
+        <span class="tag">hashcat</span>
+        <span class="tag">c</span>
+        <span class="tag">cracking</span>
+      </div>
+    </header>
+
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/hashcat">kwaadrat/hashcat</a> &middot;
+      Branch: <code>feat/outfile-format-hashtype</code> &middot; Commit: <code>68f4ab2</code>
+    </p>
+
+    <h2>Why</h2>
+    <p>
+      In automated cracking pipelines that run multiple <code>-m &lt;mode&gt;</code> passes into a
+      shared potfile or outfile, downstream parsers often need to know which hash mode matched a
+      recovered credential without re-parsing job logs.
+    </p>
+
+    <h2>Implementation</h2>
+    <p>
+      Added bitflag <code>OUTFILE_FMT_HASHTYPE = (1 &lt;&lt; 6)</code> in <code>include/types.h</code>,
+      wired separator emission and <code>hashconfig-&gt;hash_mode</code> formatting in
+      <code>src/outfile.c</code>, and documented format <code>7 | hashtype</code> in <code>src/usage.c</code>.
+    </p>
+    <pre><code>if (outfile_format &amp; OUTFILE_FMT_HASHTYPE)
+{
+  tmp_len = outfile_append_fmt (tmp_buf, tmp_len, "%d", hashconfig-&gt;hash_mode);
+}</code></pre>
+    <p>
+      Now <code>--outfile-format=1,2,7</code> emits <code>hash:plain:mode</code> directly from Hashcat.
+    </p>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/hashcat">kwaadrat/hashcat</a>
+    </footer>
+  </main>
+</body>
+</html>

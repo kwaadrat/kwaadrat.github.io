@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixing Nmap's getCompletionFraction Probe Count | kwaadrat</title>
+  <meta name="description" content="One-line fix in Nmap scan_engine.cc: counting the initial probe alongside allowedTryno in getCompletionFraction.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Fixing Nmap's <code>getCompletionFraction</code> Off-by-One Probe Budget</h1>
+      <div>
+        <span class="tag">nmap</span>
+        <span class="tag">c++</span>
+        <span class="tag">networking</span>
+      </div>
+    </header>
+
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/nmap">kwaadrat/nmap</a> &middot;
+      Branch: <code>fix/scan-progress-allowedtryno</code> &middot; Commit: <code>dd4b8ae</code>
+    </p>
+
+    <h2>The Bug</h2>
+    <p>
+      In <code>scan_engine.cc</code>, <code>UltraScanInfo::getCompletionFraction</code> estimates
+      remaining scan work per incomplete host using <code>host-&gt;allowedTryno(NULL, NULL)</code>.
+      However, <code>allowedTryno</code> returns the maximum <em>retry</em> number (0-indexed from the
+      retransmission perspective), so the initial probe itself was omitted from <code>maxtries</code>.
+    </p>
+
+    <h2>The Fix</h2>
+    <pre><code>-    int maxtries = host-&gt;allowedTryno(NULL, NULL);
++    int maxtries = host-&gt;allowedTryno(NULL, NULL) + 1;</code></pre>
+    <p>
+      Adding <code>+ 1</code> aligns the completion denominator with the actual probe budget sent per
+      host, which is especially noticeable when running aggressive scans with low retry limits
+      (<code>--max-retries 0</code> or <code>1</code>).
+    </p>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/nmap">kwaadrat/nmap</a>
+    </footer>
+  </main>
+</body>
+</html>

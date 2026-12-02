@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supporting Single Ports in RustScan PortRanges | kwaadrat</title>
+  <meta name="description" content="Updating RustScan src/input.rs PortRanges parser to accept mixed single ports and dash ranges like 1-22,661-669,8888.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Supporting Mixed Single Ports and Ranges in RustScan's <code>PortRanges</code></h1>
+      <div>
+        <span class="tag">rustscan</span>
+        <span class="tag">rust</span>
+        <span class="tag">recon</span>
+      </div>
+    </header>
+
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/RustScan">kwaadrat/RustScan</a> &middot;
+      Branch: <code>feat/port-ranges-single-ports</code> &middot; Commit: <code>f1300a2</code>
+    </p>
+
+    <h2>The Problem</h2>
+    <p>
+      <code>parse_range</code> in <code>src/input.rs</code> used <code>splitn(2, '-')</code> and
+      unconditionally required a second token, rejecting standalone port numbers mixed into a range
+      list (such as <code>1-22,661-669,8888</code>).
+    </p>
+
+    <h2>The Change</h2>
+    <pre><code>let trimmed = input.trim();
+let Some((a, b)) = trimmed.split_once('-') else {
+    let port = trimmed.parse::&lt;u16&gt;().ok()?;
+    return Some((port, port));
+};</code></pre>
+    <p>
+      Tokens without a hyphen now cleanly parse as <code>(port, port)</code>, while range tokens
+      preserve the <code>start &lt;= end</code> validation and clearer error messaging.
+    </p>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/RustScan">kwaadrat/RustScan</a>
+    </footer>
+  </main>
+</body>
+</html>

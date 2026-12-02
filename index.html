@@ -33,13 +33,47 @@
       </article>
 
       <article class="card">
-        <div class="meta">2026-12-02 &middot; <span class="tag">nmap</span><span class="tag">hashcat</span><span class="tag">rustscan</span><span class="tag">rf</span></div>
-        <h3><a href="/posts/oss-security-tooling-fixes.html">Notes from Patching Nmap, Hashcat, RustScan, Pwnagotchi &amp; Flipper Zero</a></h3>
+        <div class="meta">2026-12-02 &middot; <span class="tag">nmap</span><span class="tag">c++</span><span class="tag">networking</span></div>
+        <h3><a href="/posts/nmap-scan-progress-initial-probe.html">Fixing Nmap's <code>getCompletionFraction</code> Off-by-One Probe Budget</a></h3>
         <p>
-          Field notes from five concrete patches across public security &amp; RF repositories: scan progress
-          accounting in <code>Nmap</code>, <code>--outfile-format</code> in <code>Hashcat</code>,
-          <code>PortRanges</code> in <code>RustScan</code>, SD write-back hardening in <code>Pwnagotchi</code>,
-          and Sub-GHz key generators in Flipper Zero firmware.
+          Counting the initial probe alongside <code>allowedTryno</code> in <code>scan_engine.cc</code>
+          so progress denominators match actual probes sent.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="meta">2026-12-02 &middot; <span class="tag">hashcat</span><span class="tag">c</span><span class="tag">cracking</span></div>
+        <h3><a href="/posts/hashcat-outfile-format-hashtype.html">Adding <code>hashtype</code> (Format 7) to Hashcat's <code>--outfile-format</code></a></h3>
+        <p>
+          Emitting <code>hashconfig-&gt;hash_mode</code> directly in Hashcat output lines for multi-mode
+          cracking pipelines.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="meta">2026-12-02 &middot; <span class="tag">rustscan</span><span class="tag">rust</span><span class="tag">recon</span></div>
+        <h3><a href="/posts/rustscan-single-ports-portranges.html">Supporting Mixed Single Ports and Ranges in RustScan's <code>PortRanges</code></a></h3>
+        <p>
+          Updating <code>src/input.rs</code> to accept mixed tokens like <code>1-22,661-669,8888</code>
+          without rejecting standalone ports.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="meta">2026-12-02 &middot; <span class="tag">pwnagotchi</span><span class="tag">python</span><span class="tag">wifi</span></div>
+        <h3><a href="/posts/pwnagotchi-fs-writeback-hardening.html">Preventing Backup Wipes on Pwnagotchi <code>MemoryFS</code> Write-Back</a></h3>
+        <p>
+          Guarding <code>setup_zram</code> and hardening mount/sync threads in
+          <code>pwnagotchi/fs/__init__.py</code>.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="meta">2026-12-02 &middot; <span class="tag">flipper-zero</span><span class="tag">c</span><span class="tag">rf</span></div>
+        <h3><a href="/posts/flipper-subghz-local-transmitter.html">Using a Local Transmitter in Flipper Zero Sub-GHz Key Generators</a></h3>
+        <p>
+          Scoping the transmitter lifecycle locally inside
+          <code>subghz_txrx_create_protocol_key.c</code> for Unleashed firmware.
         </p>
       </article>
     </section>
