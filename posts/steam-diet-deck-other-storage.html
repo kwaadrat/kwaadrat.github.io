@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reclaiming Steam Deck "Other" Storage with a 355 KB Rust Engine + Decky Plugin | kwaadrat</title>
+  <meta name="description" content="Building steam-diet: a zero-dependency Rust analyzer and Decky Loader plugin for Steam compatdata and shadercache without breaking Non-Steam shortcuts or dosdevices symlinks.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-03</p>
+      <h1>Reclaiming Steam Deck "Other" Storage with a 355 KB Rust Engine &amp; Decky Plugin</h1>
+      <div>
+        <span class="tag">steam-deck</span>
+        <span class="tag">rust</span>
+        <span class="tag">proton</span>
+        <span class="tag">decky</span>
+      </div>
+    </header>
+
+    <p>
+      Uninstalling games on SteamOS or Linux often leaves behind gigabytes of orphaned Proton prefixes
+      (<code>steamapps/compatdata/&lt;appid&gt;</code>) and shader caches (<code>steamapps/shadercache/&lt;appid&gt;</code>)
+      inside the dreaded yellow <strong>"Other"</strong> storage bar. I built
+      <a href="https://github.com/kwaadrat/steam-diet">steam-diet</a> to analyze and clean them safely
+      with zero third-party Rust crates (~355 KB binary) and a native Decky Loader QAM plugin.
+    </p>
+
+    <p>
+      <img src="/assets/steam-diet-decky.png" alt="Steam Diet Decky Loader plugin UI on Steam Deck" style="max-width:360px; border:1px solid var(--border); display:block;">
+    </p>
+
+    <h2>Three Real-World Pitfalls When Scanning Proton Prefixes</h2>
+
+    <h3>1. The <code>dosdevices/z: -&gt; /</code> Symlink Trap</h3>
+    <p>
+      Every Wine/Proton prefix contains symlinks inside <code>pfx/dosdevices/</code>, including
+      <code>z:</code> pointing straight to <code>/</code>. A naive directory walker that follows symlinks
+      either miscalculates the host root filesystem or hangs. <code>steam-diet</code> uses
+      <code>std::fs::symlink_metadata</code> exclusively and never traverses symlink entries.
+    </p>
+
+    <h3>2. Non-Steam Shortcuts Have No <code>appmanifest_*.acf</code></h3>
+    <p>
+      Testing directly on my Steam Deck caught a critical edge case: Non-Steam games added via
+      <code>shortcuts.vdf</code> (Heroic, Lutris, custom launchers) get generated 32-bit AppIDs with
+      bit 31 set (<code>&gt;= 0x80000000</code>, e.g. <code>3096252364</code>). Because they do not have
+      <code>appmanifest_*.acf</code> files, naive cleaners treat them as uninstalled orphans and wipe their
+      prefixes. <code>steam-diet</code> explicitly marks <code>appid &gt;= 0x8000_0000</code> as
+      <code>NON-STEAM</code> and leaves them untouched.
+    </p>
+
+    <h3>3. SteamOS <code>~/homebrew/plugins</code> Permissions</h3>
+    <p>
+      On SteamOS, <code>~/homebrew/plugins</code> is owned by <code>root:root</code>, so the 1-line
+      Decky installer elevates only for plugin extraction and <code>systemctl restart plugin_loader</code>,
+      while the plugin itself passes <code>HOME = decky.DECKY_USER_HOME</code> to the Rust CLI binary.
+    </p>
+
+    <h2>Architecture: Thin Decky UI + Zero-Dep Rust CLI</h2>
+    <p>
+      Instead of duplicating VDF/ACF parsing in Python, the Decky plugin calls
+      <code>bin/steam-diet --json</code>, renders a SteamOS-style multi-segment storage bar
+      (<strong>Active</strong>, <strong>Protected</strong>, <strong>Reclaimable Junk</strong>),
+      and prompts with a confirmation modal before invoking <code>--clean --yes</code>.
+    </p>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/steam-diet">github.com/kwaadrat/steam-diet</a>
+    </footer>
+  </main>
+</body>
+</html>
