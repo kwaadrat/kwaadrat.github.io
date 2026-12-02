@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://kwaadrat.github.io/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kwaadrat.github.io/posts/keyforge-3mb-to-296kb.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kwaadrat.github.io/posts/nmap-scan-progress-initial-probe.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kwaadrat.github.io/posts/hashcat-outfile-format-hashtype.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kwaadrat.github.io/posts/rustscan-single-ports-portranges.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kwaadrat.github.io/posts/pwnagotchi-fs-writeback-hardening.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kwaadrat.github.io/posts/flipper-subghz-local-transmitter.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+</urlset>
