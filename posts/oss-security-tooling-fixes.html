@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patching Nmap, Hashcat, RustScan, Pwnagotchi &amp; Flipper Sub-GHz | kwaadrat</title>
+  <meta name="description" content="Field notes and bugfixes across open-source security tools: Nmap scan progress, Hashcat outfile-format, RustScan PortRanges, Pwnagotchi fs sync, and Flipper Zero Sub-GHz.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Notes from Patching Nmap, Hashcat, RustScan, Pwnagotchi &amp; Flipper Zero</h1>
+      <div>
+        <span class="tag">nmap</span>
+        <span class="tag">hashcat</span>
+        <span class="tag">rustscan</span>
+        <span class="tag">pwnagotchi</span>
+        <span class="tag">flipper-zero</span>
+      </div>
+    </header>
+
+    <p>
+      Working with security and RF tooling day-to-day surfaces small, sharp edge cases in tools
+      everyone takes for granted. Here is a quick log of concrete patches across five public
+      repositories.
+    </p>
+
+    <h2>1. Nmap &mdash; Counting the Initial Probe in Scan Progress</h2>
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/nmap">kwaadrat/nmap</a> &middot;
+      File: <code>scan_engine.cc</code> &middot; Commit: <code>dd4b8ae</code>
+    </p>
+    <p>
+      In <code>getCompletionFraction</code>, the initial probe was not accounted for alongside
+      <code>allowedTryno</code>, skewing progress estimates on scans with low retry budgets.
+      A one-line fix in <code>scan_engine.cc</code> aligns the completion denominator with the actual
+      number of probes sent.
+    </p>
+
+    <h2>2. Hashcat &mdash; Adding <code>hashtype</code> to <code>--outfile-format</code></h2>
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/hashcat">kwaadrat/hashcat</a> &middot;
+      Files: <code>include/types.h</code>, <code>src/outfile.c</code>, <code>src/usage.c</code> &middot;
+      Commit: <code>68f4ab2</code>
+    </p>
+    <p>
+      When aggregating cracked results across multi-mode pipelines, knowing which hash mode produced
+      a crack directly inside the output line saves post-processing joins. Added format <code>7</code>
+      (<code>hashtype</code>) to <code>--outfile-format</code>.
+    </p>
+
+    <h2>3. RustScan &mdash; Mixing Single Ports and Ranges in <code>PortRanges</code></h2>
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/RustScan">kwaadrat/RustScan</a> &middot;
+      File: <code>src/input.rs</code> &middot; Commit: <code>f1300a2</code>
+    </p>
+    <p>
+      Updated <code>PortRanges</code> parsing in <code>src/input.rs</code> so mixed expressions like
+      <code>1-22,661-669,8888</code> work cleanly without forcing users to split single ports from
+      port ranges.
+    </p>
+
+    <h2>4. Pwnagotchi &mdash; Preventing Backup Wipe on In-Memory FS Write-Back</h2>
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/pwnagotchi">kwaadrat/pwnagotchi</a> &middot;
+      File: <code>pwnagotchi/fs/__init__.py</code> &middot; Commit: <code>52655ba</code>
+    </p>
+    <p>
+      Hardened mount/sync threads in <code>pwnagotchi/fs/__init__.py</code> to prevent wiping backup
+      state during write-back when syncing in-memory filesystems back to SD storage.
+    </p>
+
+    <h2>5. Flipper Zero Unleashed &mdash; Local Transmitter in Sub-GHz Key Generators</h2>
+    <p class="meta">
+      Repo: <a href="https://github.com/kwaadrat/unleashed-firmware">kwaadrat/unleashed-firmware</a> &middot;
+      File: <code>subghz_txrx_create_protocol_key.c</code> &middot; Commit: <code>608fb98</code>
+    </p>
+    <p>
+      Refactored the <em>Add Manually</em> Sub-GHz protocol key generators to use a local transmitter
+      instance cleanly rather than relying on shared global state.
+    </p>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat">github.com/kwaadrat</a>
+    </footer>
+  </main>
+</body>
+</html>
