@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shrinking a Rust Keygen GUI from 3.1 MB to 296 KB | kwaadrat</title>
+  <meta name="description" content="Replacing eframe and clap with minifb, a 5x7 bitmap font, procedural chiptune audio, and feature pruning in Keyforge.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta"><a href="/">&larr; back to index</a> &middot; 2026-12-02</p>
+      <h1>Shrinking a Rust Cross-Platform Keygen GUI from 3.1 MB to 296 KB</h1>
+      <div>
+        <span class="tag">rust</span>
+        <span class="tag">security</span>
+        <span class="tag">minifb</span>
+        <span class="tag">demoscene</span>
+      </div>
+    </header>
+
+    <p>
+      I wanted an offline cryptographic key generator (<code>Ed25519</code> SSH, <code>WireGuard</code>,
+      <code>age</code>, JWT secrets, diceware passphrases, <code>.env</code> bundles) that felt like an old-school
+      demoscene keygen &mdash; tiny binary, pixel UI, and a 4-channel chiptune tracker &mdash; while staying
+      genuinely useful in bash scripts via <code>--cli --raw</code>.
+    </p>
+
+    <h2>1. The 3.1 MB Problem: <code>eframe</code> + <code>clap</code></h2>
+    <p>
+      The initial prototype used <code>eframe</code>/<code>egui</code> and <code>clap</code>. Even with
+      <code>opt-level = "z"</code>, fat LTO, and stripped symbols, the Windows release executable landed at
+      <strong>3.1 MB</strong>. For a 480x300 utility, shipping a full immediate-mode GPU UI toolkit and derive-based
+      CLI parser felt wrong.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Stack</th>
+          <th>Windows <code>.exe</code> size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>v0.1.0</code></td>
+          <td><code>eframe</code> + <code>egui</code> + <code>clap</code></td>
+          <td>3.1 MB</td>
+        </tr>
+        <tr>
+          <td><code>v0.1.1</code></td>
+          <td><code>minifb</code> + 5x7 bitmap font + <code>std::env::args()</code></td>
+          <td>297 KB</td>
+        </tr>
+        <tr>
+          <td><code>v0.1.6</code></td>
+          <td><code>ssh-key</code> pruned (<code>ed25519</code> only) + <code>minifb</code> X11 + <code>--pub</code></td>
+          <td>296 KB</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Software Framebuffer + 5x7 Bitmap Font</h2>
+    <p>
+      Replacing <code>eframe</code> with <code>minifb</code> cut out OpenGL/winit/egui overhead completely.
+      The entire UI renders into a <code>480x300</code> <code>Vec&lt;u32&gt;</code> pixel buffer at 60 FPS using
+      a hand-packed 5x7 ASCII bitmap font (~95 glyphs), a copperbar starfield header, and a sine-wave scroller.
+      Replacing <code>clap</code> with a 40-line <code>std::env::args()</code> loop removed another chunk of
+      binary size and compile time.
+    </p>
+
+    <h2>3. Zero-Asset Amiga-Style Chiptune Synth</h2>
+    <p>
+      Shipping WAV or MOD files would bloat the binary. Instead, <code>synth.rs</code> runs a real-time
+      4-channel tracker via <code>tinyaudio</code> at 44.1 kHz in ~120 lines of Rust:
+    </p>
+    <ul>
+      <li><strong>Lead:</strong> 25% duty pulse wave with 6 Hz vibrato across a 128-step minor progression.</li>
+      <li><strong>Bass:</strong> 16th-note octave-pumping sawtooth/square hybrid.</li>
+      <li><strong>Arpeggiator:</strong> PAL Amiga 50 Hz-rate rapid triad shimmer (882 samples/step).</li>
+      <li><strong>Drums:</strong> pitch-swept sine kick + 16-bit LFSR noise snare and hi-hats.</li>
+    </ul>
+    <p>
+      Why not hardware PC Speaker (<code>PIT 8254</code>)? Modern laptops rarely expose a real 8254 buzzer
+      through UEFI/HD Audio, Windows <code>Beep()</code> routes monophonically through the OS audio mixer, and
+      Linux <code>KIOCSOUND</code> requires elevated privileges (<code>CAP_SYS_TTY_CONFIG</code>).
+    </p>
+
+    <h2>4. GNOME Wayland Surprise: <code>xdg-decoration</code></h2>
+    <p>
+      Running the Linux build under Ubuntu GNOME Wayland printed:
+    </p>
+    <pre><code>Failed to create server-side surface decoration: Missing</code></pre>
+    <p>
+      GNOME Shell does not implement server-side Wayland decorations, and Wayland intentionally prevents clients
+      from repositioning their own windows. Disabling <code>minifb</code>'s default <code>wayland</code> feature
+      and keeping <code>features = ["x11"]</code> makes Linux builds run cleanly over XWayland with native window
+      decorations, dragging, and zero Wayland proxy warnings.
+    </p>
+
+    <h2>5. Supply Chain &amp; Accidental RSA Advisories</h2>
+    <p>
+      <code>cargo-audit</code> flagged <code>rsa</code> (<code>RUSTSEC-2023-0071</code>) and
+      <code>crypto-bigint</code> (<code>RUSTSEC-2026-0387</code>) even though Keyforge only generates
+      <code>Ed25519</code> SSH keys. The culprit was <code>ssh-key</code>'s default features pulling in RSA.
+      Switching to <code>default-features = false, features = ["ed25519", "rand_core", "std"]</code> removed
+      <code>rsa</code> from the compiled dependency graph completely.
+    </p>
+
+    <h2>6. Scriptable CLI Mode</h2>
+    <p>
+      Human-readable terminal runs wrap output in clear ASCII separator bars, while <code>--raw</code> and
+      <code>--pub</code> emit exact values for shell scripts with zero banner noise:
+    </p>
+    <pre><code>keyforge --cli ssh --raw &gt; ~/.ssh/id_ed25519
+keyforge --cli ssh --raw --pub &gt; ~/.ssh/id_ed25519.pub
+WG_PRIV=$(keyforge --cli wireguard --raw)</code></pre>
+
+    <footer>
+      <a href="/">&larr; back to index</a> &middot; <a href="https://github.com/kwaadrat/keyforge">github.com/kwaadrat/keyforge</a>
+    </footer>
+  </main>
+</body>
+</html>
